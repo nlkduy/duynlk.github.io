@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Soạn Thảo Bài Viết - Quản Trị DuyKa's Blog</title>
+	<link rel="icon" type="image/x-icon" href="/blog/favicon.ico">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary: #2563eb;
+			--primary-hover: #1d4ed8;
+			--primary-soft: rgba(37, 99, 235, 0.1);
+			--bg: #f4f6f9;
+			--surface: #ffffff;
+			--sidebar-bg: #18181b;
+			--sidebar-text: #c9cdd4;
+			--text: #1f2329;
+			--text-muted: #646a73;
+			--border: #e5e6eb;
+			--danger: #dc2626;
+			--radius: 10px;
+			--shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		[hidden] {
+			display: none !important;
+		}
+
+		body {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			display: flex;
+			min-height: 100vh;
+			font-size: 14px;
+			line-height: 1.5;
+		}
+
+		/* Sidebar */
+		.sidebar {
+			width: 255px;
+			background: var(--sidebar-bg);
+			color: var(--sidebar-text);
+			display: flex;
+			flex-direction: column;
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			z-index: 100;
+			transition: transform 0.22s ease;
+		}
+
+		body.sidebar-collapsed .sidebar {
+			transform: translateX(-100%);
+		}
+
+		.sidebar__brand {
+			padding: 18px 16px;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+
+		.sidebar__brand-text {
+			text-align: left;
+			min-width: 0;
+		}
+
+		.sidebar__collapse-btn {
+			width: 30px;
+			height: 30px;
+			border: 0;
+			border-radius: 6px;
+			background: rgba(255, 255, 255, 0.08);
+			color: #d1d5db;
+			font-size: 1rem;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			transition: background 0.15s, color 0.15s;
+		}
+
+		.sidebar__collapse-btn:hover {
+			background: rgba(255, 255, 255, 0.18);
+			color: #fff;
+		}
+
+		.sidebar__logo {
+			font-family: 'Playfair Display', Georgia, serif;
+			font-size: 1.55rem;
+			font-weight: 800;
+			letter-spacing: 0.04em;
+			color: #fff;
+			text-decoration: none;
+			display: block;
+		}
+
+		.sidebar__sub {
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.1em;
+			color: #9ca3af;
+			margin-top: 4px;
+		}
+
+		.sidebar__nav {
+			padding: 16px 12px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		.nav-link {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			width: 100%;
+			padding: 11px 14px;
+			border-radius: 8px;
+			color: var(--sidebar-text);
+			font-size: 0.92rem;
+			font-weight: 500;
+			text-decoration: none;
+			transition: all 0.15s ease;
+		}
+
+		.nav-link:hover {
+			background: rgba(255, 255, 255, 0.08);
+			color: #fff;
+		}
+
+		.nav-link.active {
+			background: var(--primary);
+			color: #fff;
+			font-weight: 600;
+		}
+
+		.sidebar__footer {
+			padding: 16px;
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.sidebar__ext {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 9px 12px;
+			border-radius: 8px;
+			background: rgba(255, 255, 255, 0.08);
+			color: #fff;
+			text-decoration: none;
+			font-size: 0.85rem;
+			font-weight: 500;
+		}
+
+		.sidebar__ext:hover {
+			background: rgba(255, 255, 255, 0.16);
+		}
+
+		/* Main */
+		.main {
+			flex: 1;
+			margin-left: 255px;
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+			transition: margin-left 0.22s ease;
+		}
+
+		body.sidebar-collapsed .main {
+			margin-left: 0;
+		}
+
+		.sidebar-toggle-btn {
+			width: 36px;
+			height: 36px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			background: var(--surface);
+			color: var(--text);
+			font-size: 1.1rem;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			transition: all 0.15s;
+		}
+
+		.sidebar-toggle-btn:hover {
+			border-color: #c0c4cc;
+			background: #f8fafc;
+		}
+
+		.topbar {
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			padding: 14px 28px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			position: sticky;
+			top: 0;
+			z-index: 50;
+		}
+
+		.topbar__left {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			min-width: 0;
+			flex: 1;
+		}
+
+		.topbar__title {
+			font-size: 1.08rem;
+			font-weight: 700;
+			color: var(--text);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.topbar__actions {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-shrink: 0;
+		}
+
+		.content {
+			padding: 24px 28px 60px;
+			max-width: 1480px;
+			width: 100%;
+			margin: 0 auto;
+		}
+
+		/* Buttons */
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 9px 16px;
+			border-radius: 8px;
+			font-size: 0.88rem;
+			font-weight: 600;
+			border: 1px solid transparent;
+			cursor: pointer;
+			transition: all 0.15s ease;
+			text-decoration: none;
+			white-space: nowrap;
+		}
+
+		.btn--primary {
+			background: var(--primary);
+			color: #fff;
+		}
+
+		.btn--primary:hover {
+			background: var(--primary-hover);
+		}
+
+		.btn--outline {
+			background: var(--surface);
+			border-color: var(--border);
+			color: var(--text);
+		}
+
+		.btn--outline:hover {
+			border-color: #c0c4cc;
+			background: #f9fafb;
+		}
+
+		.btn--danger {
+			background: #fef2f2;
+			color: var(--danger);
+			border-color: #fecaca;
+		}
+
+		.btn--danger:hover {
+			background: var(--danger);
+			color: #fff;
+		}
+
+		.btn--sm {
+			padding: 6px 11px;
+			font-size: 0.8rem;
+			border-radius: 6px;
+		}
+
+		.btn--lg {
+			padding: 10px 20px;
+			font-size: 0.94rem;
+		}
+
+		/* Editor Layout */
+		.editor-layout {
+			display: grid;
+			grid-template-columns: minmax(0, 2.4fr) minmax(290px, 1fr);
+			gap: 22px;
+			align-items: start;
+		}
+
+		.card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow);
+			padding: 20px;
+			margin-bottom: 18px;
+		}
+
+		.card__title {
+			font-size: 0.95rem;
+			font-weight: 700;
+			margin-bottom: 14px;
+			padding-bottom: 10px;
+			border-bottom: 1px solid var(--border);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+		}
+
+		.form-group {
+			margin-bottom: 15px;
+		}
+
+		.form-group:last-child {
+			margin-bottom: 0;
+		}
+
+		.form-label {
+			display: block;
+			font-weight: 600;
+			font-size: 0.85rem;
+			margin-bottom: 6px;
+			color: var(--text);
+		}
+
+		.form-hint {
+			font-size: 0.78rem;
+			color: var(--text-muted);
+			margin-top: 5px;
+		}
+
+		.input,
+		.select,
+		.textarea {
+			width: 100%;
+			padding: 10px 13px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			font-size: 0.92rem;
+			font-family: inherit;
+			color: var(--text);
+			background: #fff;
+			outline: none;
+			transition: border-color 0.15s;
+		}
+
+		.input--title {
+			font-size: 1.15rem;
+			font-weight: 600;
+			padding: 12px 15px;
+		}
+
+		.input:focus,
+		.select:focus,
+		.textarea:focus {
+			border-color: var(--primary);
+		}
+
+		/* Markdown Editor & Preview */
+		.editor-box {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			overflow: hidden;
+			background: #fff;
+		}
+
+		.editor-toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 10px 12px;
+			background: #f8fafc;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.editor-tools {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.tool-btn {
+			padding: 5px 9px;
+			border: 1px solid var(--border);
+			background: #fff;
+			border-radius: 6px;
+			font-size: 0.8rem;
+			font-weight: 600;
+			color: var(--text);
+			cursor: pointer;
+		}
+
+		.tool-btn:hover {
+			background: #f1f5f9;
+			border-color: #cbd5e1;
+		}
+
+		.tool-btn.active {
+			background: var(--primary);
+			color: #fff;
+			border-color: var(--primary);
+		}
+
+		.editor-panes {
+			display: grid;
+			grid-template-columns: 1fr;
+			min-height: 540px;
+		}
+
+		.editor-panes.split {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.editor-md-wrap {
+			position: relative;
+			width: 100%;
+			height: 540px;
+			min-height: 360px;
+			resize: vertical;
+			overflow: hidden;
+			background: #fff;
+		}
+
+		.editor-panes.split .editor-md-wrap {
+			border-right: 1px solid var(--border);
+		}
+
+		.editor-backdrop,
+		.editor-markdown {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			padding: 18px;
+			border: 0;
+			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+			font-size: 0.92rem;
+			line-height: 1.7;
+			letter-spacing: 0;
+			tab-size: 4;
+			white-space: pre-wrap;
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+			overflow-y: scroll;
+			overflow-x: hidden;
+		}
+
+		.editor-backdrop {
+			z-index: 0;
+			pointer-events: none;
+			color: transparent;
+			user-select: none;
+			background: #fff;
+			scrollbar-color: transparent transparent;
+		}
+
+		.editor-backdrop::-webkit-scrollbar {
+			background: transparent;
+		}
+
+		.editor-backdrop::-webkit-scrollbar-thumb {
+			background: transparent;
+		}
+
+		.editor-markdown {
+			z-index: 1;
+			outline: none;
+			resize: none;
+			background: transparent;
+			color: var(--text);
+			caret-color: var(--text);
+		}
+
+		.sp-mid,
+		.sp-trail-1,
+		.sp-trail-2 {
+			position: relative;
+			display: inline;
+		}
+
+		.sp-mid::after,
+		.sp-trail-1::after,
+		.sp-trail-2::after {
+			content: "·";
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			transform: translate(-50%, -52%);
+			pointer-events: none;
+			line-height: 1;
+		}
+
+		.sp-mid::after {
+			color: #93c5fd;
+			font-weight: 700;
+		}
+
+		.sp-trail-1::after {
+			color: #f59e0b;
+			font-weight: 800;
+			font-size: 1.15em;
+		}
+
+		.sp-trail-2::after {
+			color: #16a34a;
+			font-weight: 800;
+			font-size: 1.15em;
+		}
+
+		.editor-md-wrap.hide-spaces .sp-mid::after,
+		.editor-md-wrap.hide-spaces .sp-trail-1::after,
+		.editor-md-wrap.hide-spaces .sp-trail-2::after {
+			content: none;
+		}
+
+		.space-legend {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 16px;
+			padding: 8px 14px;
+			background: #f8fafc;
+			border-top: 1px solid var(--border);
+			font-size: 0.78rem;
+			color: var(--text-muted);
+		}
+
+		.space-legend__item {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.space-dot-sample {
+			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+			font-weight: 800;
+			font-size: 1.15rem;
+			line-height: 1;
+		}
+
+		.editor-preview {
+			min-height: 540px;
+			max-height: 760px;
+			overflow-y: auto;
+			padding: 20px 24px;
+			background: #fcfcfd;
+			font-size: 0.98rem;
+			line-height: 1.8;
+		}
+
+		.editor-preview h1,
+		.editor-preview h2,
+		.editor-preview h3 {
+			margin: 1em 0 0.5em;
+			line-height: 1.3;
+		}
+
+		.editor-preview p {
+			margin-bottom: 1em;
+		}
+
+		.editor-preview blockquote {
+			border-left: 3px solid var(--primary);
+			padding: 8px 16px;
+			background: #f1f5f9;
+			margin: 1em 0;
+			color: #334155;
+		}
+
+		.editor-preview img {
+			max-width: 100%;
+			height: auto;
+			border-radius: 6px;
+			margin: 8px 0;
+			display: block;
+		}
+
+		.editor-preview video {
+			max-width: 100%;
+			border-radius: 6px;
+			margin: 8px 0;
+		}
+
+		.editor-preview ul,
+		.editor-preview ol {
+			padding-left: 22px;
+			margin-bottom: 1em;
+		}
+
+		.editor-preview hr {
+			border: 0;
+			border-top: 1px solid var(--border);
+			margin: 1.2em 0;
+		}
+
+		/* Tag Pills */
+		.tag-pills-box {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 10px;
+			max-height: 220px;
+			overflow-y: auto;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			background: #fafbfc;
+		}
+
+		.tag-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 4px 10px;
+			border-radius: 999px;
+			border: 1px solid var(--border);
+			background: #fff;
+			font-size: 0.78rem;
+			font-weight: 500;
+			cursor: pointer;
+			user-select: none;
+			transition: all 0.12s;
+		}
+
+		.tag-pill input {
+			display: none;
+		}
+
+		.tag-pill.checked {
+			background: var(--primary);
+			color: #fff;
+			border-color: var(--primary);
+		}
+
+		/* Offline Banner */
+		.offline-banner {
+			background: #fef2f2;
+			border: 1px solid #fecaca;
+			color: #991b1b;
+			padding: 14px 20px;
+			border-radius: var(--radius);
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			flex-wrap: wrap;
+		}
+
+		.offline-banner code {
+			background: rgba(0, 0, 0, 0.08);
+			padding: 2px 7px;
+			border-radius: 5px;
+			font-weight: 600;
+		}
+
+		/* Media Picker Modal */
+		.modal-backdrop {
+			position: fixed;
+			inset: 0;
+			background: rgba(15, 23, 42, 0.55);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+			z-index: 500;
+		}
+
+		.modal {
+			background: var(--surface);
+			border-radius: 12px;
+			width: 100%;
+			max-width: 720px;
+			max-height: 85vh;
+			display: flex;
+			flex-direction: column;
+			box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+			overflow: hidden;
+		}
+
+		.modal__header {
+			padding: 16px 22px;
+			border-bottom: 1px solid var(--border);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.modal__title {
+			font-size: 1.05rem;
+			font-weight: 700;
+		}
+
+		.modal__close {
+			border: 0;
+			background: transparent;
+			font-size: 1.5rem;
+			line-height: 1;
+			color: var(--text-muted);
+			cursor: pointer;
+		}
+
+		.modal__body {
+			padding: 18px 22px;
+			overflow-y: auto;
+		}
+
+		.media-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+			gap: 12px;
+		}
+
+		.media-card {
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			overflow: hidden;
+			cursor: pointer;
+			background: #fff;
+			transition: border-color 0.15s, transform 0.15s;
+		}
+
+		.media-card:hover {
+			border-color: var(--primary);
+			transform: translateY(-2px);
+		}
+
+		.media-card__thumb {
+			height: 105px;
+			background: #f1f5f9;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			overflow: hidden;
+		}
+
+		.media-card__thumb img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		.media-card__name {
+			padding: 8px;
+			font-size: 0.76rem;
+			font-weight: 500;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		/* Toast */
+		.toast-container {
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			z-index: 1000;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.toast {
+			background: #1e293b;
+			color: #fff;
+			padding: 12px 18px;
+			border-radius: 10px;
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+			font-size: 0.88rem;
+			font-weight: 500;
+		}
+
+		.toast--success {
+			border-left: 4px solid #22c55e;
+		}
+
+		.toast--error {
+			border-left: 4px solid #ef4444;
+		}
+
+		@media (max-width: 1024px) {
+			.editor-layout {
+				grid-template-columns: 1fr;
+			}
+			.editor-panes.split {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		@media (max-width: 720px) {
+			body {
+				flex-direction: column;
+			}
+			.sidebar {
+				position: static;
+				width: 100%;
+				transform: none !important;
+			}
+			body.sidebar-collapsed .sidebar {
+				display: none;
+			}
+			.main {
+				margin-left: 0;
+			}
+			.content {
+				padding: 16px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<!-- Sidebar -->
+	<aside class="sidebar">
+		<div class="sidebar__brand">
+			<div class="sidebar__brand-text">
+				<a href="./" class="sidebar__logo">DuyKa's Blog</a>
+				<div class="sidebar__sub">Hệ Thống Quản Trị CMS</div>
+			</div>
+			<button type="button" class="sidebar__collapse-btn" onclick="window.duykaEditor.toggleSidebar()" title="Thu gọn menu">«</button>
+		</div>
+
+		<nav class="sidebar__nav">
+			<a href="./?tab=posts" class="nav-link" id="nav-posts">
+				<span>📝 Quản lý Bài viết</span>
+			</a>
+			<a href="./editor.html" class="nav-link active" id="nav-editor">
+				<span>➕ Viết bài mới</span>
+			</a>
+			<a href="./?tab=tags" class="nav-link">
+				<span>🏷️ Quản lý Thẻ (Tags)</span>
+			</a>
+			<a href="./?tab=pages" class="nav-link" id="nav-pages">
+				<span>📄 Quản lý Trang tĩnh</span>
+			</a>
+		</nav>
+
+		<div class="sidebar__footer">
+			<a href="/blog/" target="_blank" id="link-home-site" class="sidebar__ext">🌐 Xem DuyKa's Blog ↗</a>
+		</div>
+	</aside>
+
+	<!-- Main Content -->
+	<div class="main">
+		<header class="topbar">
+			<div class="topbar__left">
+				<button type="button" class="sidebar-toggle-btn" id="btn-toggle-sidebar" onclick="window.duykaEditor.toggleSidebar()" title="Ẩn / Hiện menu bên trái">☰</button>
+				<a href="./" id="btn-back" class="btn btn--outline">← Quay lại</a>
+				<h1 class="topbar__title" id="topbar-title">Viết bài mới</h1>
+			</div>
+			<div class="topbar__actions">
+				<a href="#" id="btn-view-live" target="_blank" class="btn btn--outline" hidden>🌐 Xem trên web ↗</a>
+				<button type="button" class="btn btn--danger" id="btn-delete-post" hidden onclick="window.duykaEditor.deletePost()">🗑️ Xóa</button>
+				<button type="button" class="btn btn--primary btn--lg" id="btn-save-top" onclick="window.duykaEditor.savePost()">💾 Lưu bài viết</button>
+			</div>
+		</header>
+
+		<main class="content">
+			<div class="offline-banner" id="offline-banner" hidden>
+				<div>
+					<strong>⚠️ Chưa kết nối được Admin API Server (cổng 1314).</strong>
+					Hãy chạy lệnh <code>python3 admin_server.py</code> trong thư mục dự án.
+				</div>
+				<button type="button" class="btn btn--sm btn--outline" onclick="window.duykaEditor.init()">Thử kết nối lại</button>
+			</div>
+
+			<form id="form-post" onsubmit="return false;">
+				<div class="editor-layout">
+					<!-- Left Column -->
+					<div>
+						<div class="card">
+							<div class="form-group">
+								<label class="form-label" for="post-title">Tiêu đề *</label>
+								<input type="text" id="post-title" class="input input--title" placeholder="Ví dụ: Về với mẹ" required>
+							</div>
+
+							<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+								<div class="form-group">
+									<label class="form-label" for="post-slug">Tên file / Slug (không dấu)</label>
+									<div style="display:flex; gap:8px;">
+										<input type="text" id="post-slug" class="input" placeholder="ve-voi-me">
+										<button type="button" class="btn btn--sm btn--outline" id="btn-regen-slug" onclick="window.duykaEditor.regenSlug()">Tạo lại</button>
+									</div>
+								</div>
+								<div class="form-group">
+									<label class="form-label">Đường dẫn dự kiến</label>
+									<input type="text" id="post-url-preview" class="input" readonly style="background:#f8fafc; color:var(--text-muted);">
+								</div>
+							</div>
+						</div>
+
+						<div class="card">
+							<div class="card__title">
+								<span>Nội dung Markdown</span>
+								<span style="font-size:0.78rem; font-weight:400; color:var(--text-muted);">Mẹo làm thơ: cuối dòng thêm 2 dấu cách để xuống dòng trong cùng khổ thơ (Ctrl+S để lưu)</span>
+							</div>
+							<div class="editor-box">
+								<div class="editor-toolbar">
+									<div class="editor-tools">
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.wrapSelection('**', '**')" title="In đậm"><b>B</b></button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.wrapSelection('*', '*')" title="In nghiêng"><i>I</i></button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertLinePrefix('## ')" title="Tiêu đề 2">H2</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertLinePrefix('### ')" title="Tiêu đề 3">H3</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertLinePrefix('> ')" title="Trích dẫn">❝ Trích dẫn</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertLinePrefix('- ')" title="Danh sách">• Danh sách</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertText('\n\\* \\* \\*\n\n')" title="Dòng phân cách 3 sao">* * *</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertLink()" title="Chèn liên kết">🔗 Link</button>
+										<button type="button" class="tool-btn" onclick="document.getElementById('upload-media-input').click()" title="Tải ảnh hoặc video lên static/">📤 Tải Ảnh/Video</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.openMediaModal()" title="Chọn ảnh/video đã có">🖼️ Thư viện</button>
+										<button type="button" class="tool-btn" onclick="window.duykaEditor.insertSignature()" title="Chèn chữ ký ngày tháng cuối bài">✍️ Chữ ký</button>
+										<input type="file" id="upload-media-input" accept="image/*,video/*,audio/*" hidden onchange="window.duykaEditor.handleMediaUpload(this)">
+									</div>
+									<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+										<button type="button" class="tool-btn active" id="btn-toggle-spaces" onclick="window.duykaEditor.toggleSpaces()" title="Bật / Tắt hiển thị màu dấu cách">␣ Dấu cách</button>
+										<button type="button" class="tool-btn" id="btn-mode-md" onclick="window.duykaEditor.setMode('md')">Markdown</button>
+										<button type="button" class="tool-btn active" id="btn-mode-split" onclick="window.duykaEditor.setMode('split')">Chia đôi</button>
+										<button type="button" class="tool-btn" id="btn-mode-preview" onclick="window.duykaEditor.setMode('preview')">Xem trước</button>
+									</div>
+								</div>
+								<div class="editor-panes split" id="editor-panes">
+									<div class="editor-md-wrap" id="editor-md-wrap">
+										<div id="editor-backdrop" class="editor-backdrop" aria-hidden="true"></div>
+										<textarea id="editor-markdown" class="editor-markdown" spellcheck="false" placeholder="Viết nội dung thơ hoặc bài viết bằng Markdown..."></textarea>
+									</div>
+									<div id="editor-preview" class="editor-preview"></div>
+								</div>
+								<div class="space-legend" id="space-legend">
+									<span class="space-legend__item"><span class="space-dot-sample" style="color:#93c5fd;">·</span>Dấu cách thường</span>
+									<span class="space-legend__item"><span class="space-dot-sample" style="color:#f59e0b;">·</span>1 dấu cách cuối dòng</span>
+									<span class="space-legend__item"><span class="space-dot-sample" style="color:#16a34a;">··</span>≥ 2 dấu cách cuối dòng (xuống dòng thơ)</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right Column -->
+					<div>
+						<div class="card">
+							<div class="card__title">Thông tin Xuất bản</div>
+							<div class="form-group">
+								<label class="form-label" for="post-draft">Trạng thái</label>
+								<select id="post-draft" class="select">
+									<option value="false">✅ Đã xuất bản (Công khai)</option>
+									<option value="true">📋 Bản nháp (Ẩn khỏi Mục lục)</option>
+								</select>
+							</div>
+							<div class="form-group" id="group-date">
+								<label class="form-label" for="post-date">Ngày đăng</label>
+								<input type="date" id="post-date" class="input">
+							</div>
+							<div style="margin-top: 16px;">
+								<button type="button" class="btn btn--primary btn--lg" style="width:100%;" id="btn-save-side" onclick="window.duykaEditor.savePost()">
+									💾 Lưu &amp; Đồng bộ
+								</button>
+							</div>
+						</div>
+
+						<!-- Post-only: Tags -->
+						<div class="card" id="card-tags">
+							<div class="card__title">Thẻ (Tags)</div>
+							<div class="form-group">
+								<label class="form-label" for="post-tags-input">Nhập hoặc chỉnh sửa thẻ</label>
+								<input type="text" id="post-tags-input" class="input" placeholder="gia đình, mùa xuân, viết ở Cần Thơ...">
+								<div class="form-hint">Phân cách nhiều thẻ bằng dấu phẩy (,).</div>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Chọn nhanh từ thẻ hiện có</label>
+								<div class="tag-pills-box" id="tag-pills-box">
+									<span style="color:var(--text-muted); font-size:0.82rem;">Đang tải thẻ...</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- Page-only: Page Settings -->
+						<div class="card" id="card-page-meta" hidden>
+							<div class="card__title">Cấu hình Trang tĩnh</div>
+							<div class="form-group">
+								<label class="form-label" for="page-raw-url">Đường dẫn URL (tùy chọn)</label>
+								<input type="text" id="page-raw-url" class="input" placeholder="/gioi-thieu">
+							</div>
+							<div class="form-group">
+								<label class="form-label" for="page-layout">Layout Hugo (tùy chọn)</label>
+								<input type="text" id="page-layout" class="input" placeholder="archives, search...">
+							</div>
+							<div class="form-group">
+								<label class="form-label" for="page-placeholder">Placeholder (trang tìm kiếm)</label>
+								<input type="text" id="page-placeholder" class="input" placeholder="Tên bài viết, nội dung cần tìm">
+							</div>
+						</div>
+					</div>
+				</div>
+			</form>
+		</main>
+	</div>
+
+	<!-- MODAL: MEDIA LIBRARY -->
+	<div class="modal-backdrop" id="modal-media" hidden>
+		<div class="modal">
+			<div class="modal__header">
+				<h2 class="modal__title">Thư viện Ảnh &amp; Video (static/)</h2>
+				<button type="button" class="modal__close" onclick="window.duykaEditor.closeMediaModal()">&times;</button>
+			</div>
+			<div class="modal__body">
+				<div class="media-grid" id="media-grid">
+					<div style="color:var(--text-muted);">Đang tải...</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="toast-container" id="toast-container"></div>
+
+	<script>
+	window.duykaEditor = (function () {
+		var isDirectApi = (window.location.port === "1314");
+		var API_BASE = isDirectApi ? "" : "http://localhost:1314";
+		var SITE_ORIGIN = isDirectApi ? "http://localhost:1313" : "";
+		var params = new URLSearchParams(window.location.search);
+
+		var state = {
+			scope: (params.get("scope") || "posts").toLowerCase(),
+			filename: params.get("file") || null,
+			allTags: [],
+			mode: "split"
+		};
+
+		function slugifyVN(str) {
+			if (!str) return "";
+			return str
+				.toString()
+				.trim()
+				.toLowerCase()
+				.replace(/đ/g, "d")
+				.normalize("NFD")
+				.replace(/[\u0300-\u036f]/g, "")
+				.replace(/[^a-z0-9\s-]/g, "")
+				.replace(/[\s-]+/g, "-")
+				.replace(/^-+|-+$/g, "");
+		}
+
+		function escapeHtml(s) {
+			return (s || "")
+				.toString()
+				.replace(/&/g, "&amp;")
+				.replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;")
+				.replace(/"/g, "&quot;");
+		}
+
+		function toast(msg, type) {
+			var box = document.getElementById("toast-container");
+			var el = document.createElement("div");
+			el.className = "toast toast--" + (type || "success");
+			el.textContent = msg;
+			box.appendChild(el);
+			setTimeout(function () { el.remove(); }, 3500);
+		}
+
+		async function apiFetch(path, options) {
+			var res = await fetch(API_BASE + path, Object.assign({
+				headers: { "Content-Type": "application/json" }
+			}, options || {}));
+			var data = await res.json();
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || "Lỗi kết nối máy chủ API");
+			}
+			return data;
+		}
+
+		function renderMarkdownPreview(md) {
+			if (!md || !md.trim()) {
+				return '<p style="color:#94a3b8; font-style:italic;">Xem trước nội dung bài viết sẽ hiển thị tại đây...</p>';
+			}
+
+			var lines = md.replace(/\r\n/g, "\n").split("\n");
+			var out = [];
+			var inUl = false;
+			var inOl = false;
+			var paraBuf = [];
+
+			function flushPara() {
+				if (!paraBuf.length) return;
+				var joined = paraBuf.map(function (ln, idx) {
+					var hardBreak = /  $/.test(ln);
+					var html = inlineFormat(ln.replace(/  $/, ""));
+					return html + (hardBreak && idx < paraBuf.length - 1 ? "<br>" : (idx < paraBuf.length - 1 ? "\n" : ""));
+				}).join("");
+				out.push("<p>" + joined + "</p>");
+				paraBuf = [];
+			}
+
+			function closeLists() {
+				if (inUl) { out.push("</ul>"); inUl = false; }
+				if (inOl) { out.push("</ol>"); inOl = false; }
+			}
+
+			function inlineFormat(text) {
+				// Preserve raw <video ...> tags
+				if (/^\s*<video\b/i.test(text)) {
+					return text;
+				}
+				var s = escapeHtml(text);
+				// Escaped asterisks \*
+				s = s.replace(/\\\*/g, "&#42;");
+				// Images ![alt](url "title")
+				s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, function (_, alt, url, title) {
+					return '<img src="' + url + '" alt="' + alt + '"' + (title ? ' title="' + title + '"' : '') + '>';
+				});
+				// Links [text](url)
+				s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color:#2563eb;">$1</a>');
+				// Bold **text**
+				s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+				// Italic *text*
+				s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+				// Inline code `code`
+				s = s.replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">$1</code>');
+				return s;
+			}
+
+			lines.forEach(function (rawLine) {
+				var trimmed = rawLine.trim();
+				if (!trimmed) {
+					flushPara();
+					closeLists();
+					return;
+				}
+				if (/^<video\b/i.test(trimmed)) {
+					flushPara();
+					closeLists();
+					out.push(trimmed);
+					return;
+				}
+				if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+					flushPara();
+					closeLists();
+					out.push("<hr>");
+					return;
+				}
+				var hMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
+				if (hMatch) {
+					flushPara();
+					closeLists();
+					var lvl = hMatch[1].length;
+					out.push("<h" + lvl + ">" + inlineFormat(hMatch[2]) + "</h" + lvl + ">");
+					return;
+				}
+				if (/^>\s?/.test(trimmed)) {
+					flushPara();
+					closeLists();
+					out.push("<blockquote>" + inlineFormat(trimmed.replace(/^>\s?/, "")) + "</blockquote>");
+					return;
+				}
+				if (/^[-*]\s+/.test(trimmed)) {
+					flushPara();
+					if (inOl) { out.push("</ol>"); inOl = false; }
+					if (!inUl) { out.push("<ul>"); inUl = true; }
+					out.push("<li>" + inlineFormat(trimmed.replace(/^[-*]\s+/, "")) + "</li>");
+					return;
+				}
+				if (/^\d+\.\s+/.test(trimmed)) {
+					flushPara();
+					if (inUl) { out.push("</ul>"); inUl = false; }
+					if (!inOl) { out.push("<ol>"); inOl = true; }
+					out.push("<li>" + inlineFormat(trimmed.replace(/^\d+\.\s+/, "")) + "</li>");
+					return;
+				}
+				closeLists();
+				paraBuf.push(rawLine);
+			});
+
+			flushPara();
+			closeLists();
+			return out.join("\n");
+		}
+
+		function renderSpaceHighlights(text) {
+			var lines = (text || "").replace(/\r\n/g, "\n").split("\n");
+			return lines.map(function (line) {
+				var m = line.match(/^(.*?)( +)$/);
+				var bodyPart = m ? m[1] : line;
+				var trailPart = m ? m[2] : "";
+				var bodyHtml = escapeHtml(bodyPart).replace(/ /g, '<span class="sp-mid"> </span>');
+				var trailHtml = "";
+				if (trailPart.length >= 2) {
+					trailHtml = trailPart.replace(/ /g, '<span class="sp-trail-2"> </span>');
+				} else if (trailPart.length === 1) {
+					trailHtml = '<span class="sp-trail-1"> </span>';
+				}
+				return bodyHtml + trailHtml;
+			}).join("\n") + "\n";
+		}
+
+		function updateBackdrop() {
+			var ta = document.getElementById("editor-markdown");
+			var bd = document.getElementById("editor-backdrop");
+			bd.innerHTML = renderSpaceHighlights(ta.value);
+			bd.scrollTop = ta.scrollTop;
+			bd.scrollLeft = ta.scrollLeft;
+		}
+
+		function toggleSpaces() {
+			var wrap = document.getElementById("editor-md-wrap");
+			var hidden = wrap.classList.toggle("hide-spaces");
+			document.getElementById("btn-toggle-spaces").classList.toggle("active", !hidden);
+			document.getElementById("space-legend").hidden = hidden;
+			try { localStorage.setItem("duyka_admin_show_spaces", hidden ? "0" : "1"); } catch (e) {}
+		}
+
+		function applySavedSpacesState() {
+			try {
+				if (localStorage.getItem("duyka_admin_show_spaces") === "0") {
+					document.getElementById("editor-md-wrap").classList.add("hide-spaces");
+					document.getElementById("btn-toggle-spaces").classList.remove("active");
+					document.getElementById("space-legend").hidden = true;
+				}
+			} catch (e) {}
+		}
+
+		function updatePreview() {
+			var md = document.getElementById("editor-markdown").value;
+			updateBackdrop();
+			document.getElementById("editor-preview").innerHTML = renderMarkdownPreview(md);
+		}
+
+		function setMode(mode) {
+			state.mode = mode;
+			var panes = document.getElementById("editor-panes");
+			var mdWrap = document.getElementById("editor-md-wrap");
+			var prevEl = document.getElementById("editor-preview");
+
+			panes.classList.toggle("split", mode === "split");
+			mdWrap.hidden = (mode === "preview");
+			prevEl.hidden = (mode === "md");
+
+			document.getElementById("btn-mode-md").classList.toggle("active", mode === "md");
+			document.getElementById("btn-mode-split").classList.toggle("active", mode === "split");
+			document.getElementById("btn-mode-preview").classList.toggle("active", mode === "preview");
+
+			if (mode !== "md") updatePreview();
+		}
+
+		function toggleSidebar() {
+			var collapsed = document.body.classList.toggle("sidebar-collapsed");
+			try { localStorage.setItem("duyka_admin_sidebar_collapsed", collapsed ? "1" : "0"); } catch (e) {}
+		}
+
+		function applySavedSidebarState() {
+			try {
+				if (localStorage.getItem("duyka_admin_sidebar_collapsed") === "1") {
+					document.body.classList.add("sidebar-collapsed");
+				}
+			} catch (e) {}
+		}
+
+		function parseTagsInput() {
+			return document.getElementById("post-tags-input").value
+				.split(",")
+				.map(function (t) { return t.trim(); })
+				.filter(Boolean);
+		}
+
+		function renderTagPills() {
+			var box = document.getElementById("tag-pills-box");
+			var selected = new Set(parseTagsInput());
+			if (!state.allTags.length) {
+				box.innerHTML = '<span style="color:var(--text-muted); font-size:0.82rem;">Chưa có thẻ nào.</span>';
+				return;
+			}
+			box.innerHTML = state.allTags.map(function (t) {
+				var checked = selected.has(t.title);
+				return '<label class="tag-pill ' + (checked ? 'checked' : '') + '">' +
+					'<input type="checkbox" value="' + escapeHtml(t.title) + '" ' + (checked ? 'checked' : '') + ' onchange="window.duykaEditor.toggleTagPill(this)">' +
+					'<span>' + escapeHtml(t.title) + '</span>' +
+				'</label>';
+			}).join("");
+		}
+
+		function toggleTagPill(cb) {
+			var val = cb.value;
+			var current = parseTagsInput();
+			if (cb.checked) {
+				if (current.indexOf(val) === -1) current.push(val);
+			} else {
+				current = current.filter(function (t) { return t !== val; });
+			}
+			document.getElementById("post-tags-input").value = current.join(", ");
+			cb.parentElement.classList.toggle("checked", cb.checked);
+		}
+
+		function updateUrlPreview() {
+			var slug = document.getElementById("post-slug").value.trim() || "ten-bai-viet";
+			if (state.scope === "pages") {
+				var raw = document.getElementById("page-raw-url").value.trim();
+				document.getElementById("post-url-preview").value = raw ? ("/blog" + (raw.startsWith("/") ? raw : "/" + raw)) : ("/blog/" + slug + "/");
+			} else {
+				document.getElementById("post-url-preview").value = "/blog/posts/" + slug + "/";
+			}
+		}
+
+		function regenSlug() {
+			var title = document.getElementById("post-title").value;
+			document.getElementById("post-slug").value = slugifyVN(title);
+			updateUrlPreview();
+		}
+
+		function wrapSelection(before, after) {
+			var ta = document.getElementById("editor-markdown");
+			var start = ta.selectionStart;
+			var end = ta.selectionEnd;
+			var selected = ta.value.slice(start, end) || "nội dung";
+			ta.setRangeText(before + selected + after, start, end, "select");
+			ta.focus();
+			updatePreview();
+		}
+
+		function insertLinePrefix(prefix) {
+			var ta = document.getElementById("editor-markdown");
+			var start = ta.selectionStart;
+			var end = ta.selectionEnd;
+			var selected = ta.value.slice(start, end) || "Nội dung";
+			var lines = selected.split("\n").map(function (l) { return prefix + l; }).join("\n");
+			ta.setRangeText(lines, start, end, "end");
+			ta.focus();
+			updatePreview();
+		}
+
+		function insertText(snippet) {
+			var ta = document.getElementById("editor-markdown");
+			var start = ta.selectionStart;
+			ta.setRangeText(snippet, start, ta.selectionEnd, "end");
+			ta.focus();
+			updatePreview();
+		}
+
+		function insertLink() {
+			var url = prompt("Nhập đường dẫn URL:", "https://");
+			if (!url) return;
+			var ta = document.getElementById("editor-markdown");
+			var text = ta.value.slice(ta.selectionStart, ta.selectionEnd) || prompt("Nhập chữ hiển thị:", "Liên kết") || url;
+			ta.setRangeText("[" + text + "](" + url + ")", ta.selectionStart, ta.selectionEnd, "end");
+			ta.focus();
+			updatePreview();
+		}
+
+		function insertSignature() {
+			var d = document.getElementById("post-date").value || new Date().toISOString().slice(0, 10);
+			var formatted = d.replace(/-/g, ".");
+			insertText("\n  \n*Cần Thơ, " + formatted + "*\n");
+		}
+
+		async function handleMediaUpload(input) {
+			var file = input.files && input.files[0];
+			if (!file) return;
+			var reader = new FileReader();
+			reader.onload = async function () {
+				try {
+					toast("Đang tải file lên...");
+					var res = await apiFetch("/api/upload", {
+						method: "POST",
+						body: JSON.stringify({ filename: file.name, data: reader.result })
+					});
+					insertMediaSnippet(res.url, res.type, file.name);
+					toast("Đã tải lên: " + res.filename);
+				} catch (err) {
+					toast(err.message, "error");
+				} finally {
+					input.value = "";
+				}
+			};
+			reader.readAsDataURL(file);
+		}
+
+		function insertMediaSnippet(url, type, label) {
+			var alt = (label || "Ảnh minh họa").replace(/\.[^.]+$/, "");
+			if (type === "video") {
+				insertText('\n<video src="' + url + '" controls style="width:100%"></video>  \n');
+			} else {
+				insertText('\n![' + alt + '](' + url + ' "' + alt + '")\n');
+			}
+		}
+
+		async function openMediaModal() {
+			document.getElementById("modal-media").hidden = false;
+			var grid = document.getElementById("media-grid");
+			grid.innerHTML = '<div style="color:var(--text-muted);">Đang tải thư viện...</div>';
+			try {
+				var res = await apiFetch("/api/media");
+				var items = res.items || [];
+				if (!items.length) {
+					grid.innerHTML = '<div style="color:var(--text-muted);">Chưa có ảnh hoặc video nào trong thư mục static/.</div>';
+					return;
+				}
+				grid.innerHTML = items.map(function (m) {
+					var thumb = m.type === "image"
+						? '<img src="' + escapeHtml(m.url) + '" alt="' + escapeHtml(m.name) + '">'
+						: '<span style="font-size:2rem;">🎬</span>';
+					return '<div class="media-card" onclick="window.duykaEditor.pickMedia(\'' + escapeHtml(m.url) + '\', \'' + m.type + '\', \'' + escapeHtml(m.name).replace(/'/g, "\\'") + '\')">' +
+						'<div class="media-card__thumb">' + thumb + '</div>' +
+						'<div class="media-card__name" title="' + escapeHtml(m.name) + '">' + escapeHtml(m.name) + '</div>' +
+					'</div>';
+				}).join("");
+			} catch (err) {
+				grid.innerHTML = '<div style="color:#dc2626;">' + escapeHtml(err.message) + '</div>';
+			}
+		}
+
+		function closeMediaModal() {
+			document.getElementById("modal-media").hidden = true;
+		}
+
+		function pickMedia(url, type, name) {
+			insertMediaSnippet(url, type, name);
+			closeMediaModal();
+		}
+
+		async function init() {
+			document.getElementById("link-home-site").href = SITE_ORIGIN + "/blog/";
+			var isPage = (state.scope === "pages");
+			document.getElementById("btn-back").href = isPage ? "./?tab=pages" : "./?tab=posts";
+			document.getElementById("card-tags").hidden = isPage;
+			document.getElementById("group-date").hidden = isPage;
+			document.getElementById("card-page-meta").hidden = !isPage;
+
+			if (isPage) {
+				document.getElementById("nav-editor").classList.remove("active");
+				document.getElementById("nav-pages").classList.add("active");
+				document.getElementById("topbar-title").textContent = state.filename ? "Sửa trang tĩnh" : "Thêm trang tĩnh mới";
+			}
+
+			document.getElementById("post-date").value = new Date().toISOString().slice(0, 10);
+
+			try {
+				await apiFetch("/api/status");
+				document.getElementById("offline-banner").hidden = true;
+
+				var tagRes = await apiFetch("/api/tags");
+				state.allTags = tagRes.items || [];
+
+				if (state.filename) {
+					await loadExistingItem(state.filename);
+				} else {
+					renderTagPills();
+					updateUrlPreview();
+					updatePreview();
+					document.getElementById("post-title").focus();
+				}
+			} catch (err) {
+				document.getElementById("offline-banner").hidden = false;
+			}
+		}
+
+		async function loadExistingItem(filename) {
+			var res = await apiFetch("/api/posts/" + encodeURIComponent(filename) + "?scope=" + state.scope);
+			var item = res.item;
+			state.filename = item.filename;
+
+			document.title = "Sửa: " + item.title + " - DuyKa's Blog";
+			document.getElementById("topbar-title").textContent = "Sửa: " + item.title;
+			document.getElementById("post-title").value = item.title;
+			document.getElementById("post-slug").value = item.slug;
+			document.getElementById("post-slug").readOnly = true;
+			document.getElementById("btn-regen-slug").hidden = true;
+			document.getElementById("post-draft").value = item.draft ? "true" : "false";
+			document.getElementById("editor-markdown").value = item.body || "";
+
+			if (state.scope === "pages") {
+				document.getElementById("page-raw-url").value = item.rawUrl || "";
+				document.getElementById("page-layout").value = item.layout || "";
+				document.getElementById("page-placeholder").value = item.placeholder || "";
+			} else {
+				document.getElementById("post-date").value = item.isoDate || new Date().toISOString().slice(0, 10);
+				document.getElementById("post-tags-input").value = (item.tags || []).join(", ");
+				renderTagPills();
+			}
+
+			var liveBtn = document.getElementById("btn-view-live");
+			liveBtn.href = SITE_ORIGIN + item.url;
+			liveBtn.hidden = false;
+			document.getElementById("btn-delete-post").hidden = false;
+
+			updateUrlPreview();
+			updatePreview();
+		}
+
+		async function savePost() {
+			var title = document.getElementById("post-title").value.trim();
+			if (!title) {
+				toast("Vui lòng nhập tiêu đề bài viết.", "error");
+				document.getElementById("post-title").focus();
+				return;
+			}
+
+			var payload = {
+				scope: state.scope,
+				title: title,
+				slug: document.getElementById("post-slug").value.trim(),
+				draft: document.getElementById("post-draft").value === "true",
+				body: document.getElementById("editor-markdown").value
+			};
+
+			if (state.scope === "pages") {
+				payload.rawUrl = document.getElementById("page-raw-url").value.trim();
+				payload.layout = document.getElementById("page-layout").value.trim();
+				payload.placeholder = document.getElementById("page-placeholder").value.trim();
+			} else {
+				payload.date = document.getElementById("post-date").value;
+				payload.tags = parseTagsInput();
+			}
+
+			var btnTop = document.getElementById("btn-save-top");
+			var btnSide = document.getElementById("btn-save-side");
+			btnTop.disabled = true;
+			btnSide.disabled = true;
+
+			try {
+				var res;
+				if (state.filename) {
+					res = await apiFetch("/api/posts/" + encodeURIComponent(state.filename) + "?scope=" + state.scope, {
+						method: "PUT",
+						body: JSON.stringify(payload)
+					});
+					toast(res.message || "Đã lưu thay đổi!");
+				} else {
+					res = await apiFetch("/api/posts?scope=" + state.scope, {
+						method: "POST",
+						body: JSON.stringify(payload)
+					});
+					state.filename = res.filename;
+					toast(res.message || "Đã tạo bài viết mới!");
+					var u = new URL(window.location.href);
+					u.searchParams.set("scope", state.scope);
+					u.searchParams.set("file", res.filename);
+					window.history.replaceState({}, "", u.toString());
+					document.getElementById("post-slug").value = res.filename.replace(/\.md$/, "");
+					document.getElementById("post-slug").readOnly = true;
+					document.getElementById("btn-regen-slug").hidden = true;
+					document.getElementById("btn-delete-post").hidden = false;
+					document.getElementById("topbar-title").textContent = "Sửa: " + title;
+				}
+				var liveBtn = document.getElementById("btn-view-live");
+				liveBtn.href = SITE_ORIGIN + res.url;
+				liveBtn.hidden = false;
+				updateUrlPreview();
+			} catch (err) {
+				toast(err.message, "error");
+			} finally {
+				btnTop.disabled = false;
+				btnSide.disabled = false;
+			}
+		}
+
+		async function deletePost() {
+			if (!state.filename) return;
+			if (!confirm("Bạn có chắc muốn xóa '" + state.filename + "' không?")) return;
+			try {
+				await apiFetch("/api/posts/" + encodeURIComponent(state.filename) + "?scope=" + state.scope, {
+					method: "DELETE"
+				});
+				window.location.href = (state.scope === "pages") ? "./?tab=pages" : "./?tab=posts";
+			} catch (err) {
+				toast(err.message, "error");
+			}
+		}
+
+		// Events
+		document.getElementById("post-title").addEventListener("input", function () {
+			if (!state.filename) {
+				document.getElementById("post-slug").value = slugifyVN(this.value);
+				updateUrlPreview();
+			}
+		});
+		document.getElementById("post-slug").addEventListener("input", updateUrlPreview);
+		document.getElementById("page-raw-url").addEventListener("input", updateUrlPreview);
+		document.getElementById("editor-markdown").addEventListener("input", updatePreview);
+		document.getElementById("editor-markdown").addEventListener("scroll", function () {
+			var bd = document.getElementById("editor-backdrop");
+			bd.scrollTop = this.scrollTop;
+			bd.scrollLeft = this.scrollLeft;
+		});
+		document.getElementById("post-tags-input").addEventListener("input", renderTagPills);
+
+		document.addEventListener("keydown", function (e) {
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+				e.preventDefault();
+				savePost();
+			}
+		});
+
+		applySavedSidebarState();
+		applySavedSpacesState();
+		document.addEventListener("DOMContentLoaded", init);
+
+		return {
+			init: init,
+			toggleSidebar: toggleSidebar,
+			toggleSpaces: toggleSpaces,
+			setMode: setMode,
+			regenSlug: regenSlug,
+			wrapSelection: wrapSelection,
+			insertLinePrefix: insertLinePrefix,
+			insertText: insertText,
+			insertLink: insertLink,
+			insertSignature: insertSignature,
+			handleMediaUpload: handleMediaUpload,
+			openMediaModal: openMediaModal,
+			closeMediaModal: closeMediaModal,
+			pickMedia: pickMedia,
+			toggleTagPill: toggleTagPill,
+			savePost: savePost,
+			deletePost: deletePost
+		};
+	})();
+	</script>
+</body>
+</html>

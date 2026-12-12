@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Quản Trị DuyKa's Blog - Admin CMS</title>
+	<link rel="icon" type="image/x-icon" href="/blog/favicon.ico">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary: #2563eb;
+			--primary-hover: #1d4ed8;
+			--primary-soft: rgba(37, 99, 235, 0.1);
+			--bg: #f4f6f9;
+			--surface: #ffffff;
+			--sidebar-bg: #18181b;
+			--sidebar-text: #c9cdd4;
+			--text: #1f2329;
+			--text-muted: #646a73;
+			--border: #e5e6eb;
+			--success: #16a34a;
+			--warning: #d97706;
+			--danger: #dc2626;
+			--radius: 10px;
+			--shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		[hidden] {
+			display: none !important;
+		}
+
+		body {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			display: flex;
+			min-height: 100vh;
+			font-size: 14px;
+			line-height: 1.5;
+		}
+
+		/* Sidebar */
+		.sidebar {
+			width: 255px;
+			background: var(--sidebar-bg);
+			color: var(--sidebar-text);
+			display: flex;
+			flex-direction: column;
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			z-index: 100;
+			transition: transform 0.22s ease;
+		}
+
+		body.sidebar-collapsed .sidebar {
+			transform: translateX(-100%);
+		}
+
+		.sidebar__brand {
+			padding: 18px 16px;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+
+		.sidebar__brand-text {
+			text-align: left;
+			min-width: 0;
+		}
+
+		.sidebar__collapse-btn {
+			width: 30px;
+			height: 30px;
+			border: 0;
+			border-radius: 6px;
+			background: rgba(255, 255, 255, 0.08);
+			color: #d1d5db;
+			font-size: 1rem;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			transition: background 0.15s, color 0.15s;
+		}
+
+		.sidebar__collapse-btn:hover {
+			background: rgba(255, 255, 255, 0.18);
+			color: #fff;
+		}
+
+		.sidebar__logo {
+			font-family: 'Playfair Display', Georgia, serif;
+			font-size: 1.55rem;
+			font-weight: 800;
+			letter-spacing: 0.04em;
+			color: #fff;
+			text-decoration: none;
+			display: block;
+		}
+
+		.sidebar__sub {
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.1em;
+			color: #9ca3af;
+			margin-top: 4px;
+		}
+
+		.sidebar__nav {
+			padding: 16px 12px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		.nav-btn {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			width: 100%;
+			padding: 11px 14px;
+			border: 0;
+			border-radius: 8px;
+			background: transparent;
+			color: var(--sidebar-text);
+			font-size: 0.92rem;
+			font-weight: 500;
+			cursor: pointer;
+			text-align: left;
+			text-decoration: none;
+			transition: all 0.15s ease;
+		}
+
+		.nav-btn__left {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.nav-btn:hover {
+			background: rgba(255, 255, 255, 0.08);
+			color: #fff;
+		}
+
+		.nav-btn.active {
+			background: var(--primary);
+			color: #fff;
+			font-weight: 600;
+		}
+
+		.nav-badge {
+			font-size: 0.75rem;
+			padding: 2px 8px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.14);
+			color: #fff;
+		}
+
+		.sidebar__footer {
+			padding: 16px;
+			border-top: 1px solid rgba(255, 255, 255, 0.08);
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.sidebar__link {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 9px 12px;
+			border-radius: 8px;
+			background: rgba(255, 255, 255, 0.08);
+			color: #fff;
+			text-decoration: none;
+			font-size: 0.85rem;
+			font-weight: 500;
+			transition: background 0.15s;
+		}
+
+		.sidebar__link:hover {
+			background: rgba(255, 255, 255, 0.16);
+		}
+
+		/* Main Layout */
+		.main {
+			flex: 1;
+			margin-left: 255px;
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+			transition: margin-left 0.22s ease;
+		}
+
+		body.sidebar-collapsed .main {
+			margin-left: 0;
+		}
+
+		.topbar__left {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			min-width: 0;
+		}
+
+		.sidebar-toggle-btn {
+			width: 36px;
+			height: 36px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			background: var(--surface);
+			color: var(--text);
+			font-size: 1.1rem;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			transition: all 0.15s;
+		}
+
+		.sidebar-toggle-btn:hover {
+			border-color: #c0c4cc;
+			background: #f8fafc;
+		}
+
+		.topbar {
+			background: var(--surface);
+			border-bottom: 1px solid var(--border);
+			padding: 14px 28px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			position: sticky;
+			top: 0;
+			z-index: 50;
+		}
+
+		.topbar__title {
+			font-size: 1.2rem;
+			font-weight: 700;
+			color: var(--text);
+		}
+
+		.topbar__actions {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.server-status {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 0.8rem;
+			padding: 5px 12px;
+			border-radius: 999px;
+			font-weight: 500;
+			background: #ecfdf5;
+			color: #047857;
+			border: 1px solid #a7f3d0;
+			white-space: nowrap;
+			flex-shrink: 0;
+		}
+
+		.server-status.offline {
+			background: #fef2f2;
+			color: #b91c1c;
+			border-color: #fecaca;
+		}
+
+		.status-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: currentColor;
+			flex-shrink: 0;
+		}
+
+		.content {
+			padding: 24px 28px 48px;
+			max-width: 1440px;
+			width: 100%;
+			margin: 0 auto;
+		}
+
+		/* Stats Row */
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+			margin-bottom: 22px;
+		}
+
+		.stat-card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			padding: 16px 20px;
+			box-shadow: var(--shadow);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.stat-card__label {
+			font-size: 0.82rem;
+			color: var(--text-muted);
+			font-weight: 500;
+		}
+
+		.stat-card__value {
+			font-size: 1.65rem;
+			font-weight: 700;
+			color: var(--text);
+			margin-top: 4px;
+		}
+
+		.stat-card__icon {
+			width: 44px;
+			height: 44px;
+			border-radius: 10px;
+			background: var(--primary-soft);
+			color: var(--primary);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.3rem;
+		}
+
+		/* Buttons */
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 9px 16px;
+			border-radius: 8px;
+			font-size: 0.88rem;
+			font-weight: 600;
+			border: 1px solid transparent;
+			cursor: pointer;
+			transition: all 0.15s ease;
+			text-decoration: none;
+			white-space: nowrap;
+		}
+
+		.btn--primary {
+			background: var(--primary);
+			color: #fff;
+		}
+
+		.btn--primary:hover {
+			background: var(--primary-hover);
+		}
+
+		.btn--outline {
+			background: var(--surface);
+			border-color: var(--border);
+			color: var(--text);
+		}
+
+		.btn--outline:hover {
+			border-color: #c0c4cc;
+			background: #f9fafb;
+		}
+
+		.btn--danger {
+			background: #fef2f2;
+			color: var(--danger);
+			border-color: #fecaca;
+		}
+
+		.btn--danger:hover {
+			background: var(--danger);
+			color: #fff;
+		}
+
+		.btn--sm {
+			padding: 5px 10px;
+			font-size: 0.8rem;
+			border-radius: 6px;
+		}
+
+		/* Panel & Toolbar */
+		.panel {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow);
+			overflow: hidden;
+		}
+
+		.toolbar {
+			padding: 16px 20px;
+			border-bottom: 1px solid var(--border);
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+		}
+
+		.toolbar__filters {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 10px;
+			flex: 1;
+		}
+
+		.input,
+		.select,
+		.textarea {
+			padding: 9px 13px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			font-size: 0.9rem;
+			font-family: inherit;
+			color: var(--text);
+			background: #fff;
+			outline: none;
+			transition: border-color 0.15s;
+		}
+
+		.input:focus,
+		.select:focus,
+		.textarea:focus {
+			border-color: var(--primary);
+		}
+
+		.w-full {
+			width: 100%;
+		}
+
+		.search-input {
+			min-width: 240px;
+			flex: 1;
+			max-width: 380px;
+		}
+
+		/* Table */
+		.table-wrap {
+			overflow-x: auto;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			text-align: left;
+		}
+
+		th {
+			background: #f8fafc;
+			color: var(--text-muted);
+			font-weight: 600;
+			font-size: 0.78rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 12px 16px;
+			border-bottom: 1px solid var(--border);
+		}
+
+		td {
+			padding: 13px 16px;
+			border-bottom: 1px solid var(--border);
+			vertical-align: middle;
+		}
+
+		tr:last-child td {
+			border-bottom: 0;
+		}
+
+		tr:hover td {
+			background: #fcfcfd;
+		}
+
+		.item-title {
+			font-weight: 600;
+			color: var(--text);
+			font-size: 0.95rem;
+			margin-bottom: 3px;
+			display: inline-block;
+			text-decoration: none;
+		}
+
+		.item-title:hover {
+			color: var(--primary);
+		}
+
+		.item-excerpt {
+			font-size: 0.8rem;
+			color: var(--text-muted);
+			margin-bottom: 4px;
+			display: -webkit-box;
+			-webkit-line-clamp: 1;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+
+		.item-sub {
+			font-size: 0.76rem;
+			color: var(--text-muted);
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.item-url {
+			color: #2563eb;
+			text-decoration: none;
+		}
+
+		.item-url:hover {
+			text-decoration: underline;
+		}
+
+		/* Badges & Tags */
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 3px 9px;
+			border-radius: 999px;
+			font-size: 0.75rem;
+			font-weight: 600;
+			white-space: nowrap;
+		}
+
+		.badge--pub {
+			background: #ecfdf5;
+			color: #047857;
+		}
+
+		.badge--draft {
+			background: #fef3c7;
+			color: #b45309;
+		}
+
+		.tag-list {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 5px;
+		}
+
+		.tag-chip {
+			display: inline-flex;
+			align-items: center;
+			padding: 2px 8px;
+			border-radius: 6px;
+			background: #f1f5f9;
+			color: #334155;
+			font-size: 0.76rem;
+			font-weight: 500;
+			border: 1px solid #e2e8f0;
+			cursor: pointer;
+			transition: all 0.12s;
+		}
+
+		.tag-chip:hover {
+			background: var(--primary-soft);
+			color: var(--primary);
+			border-color: rgba(37, 99, 235, 0.3);
+		}
+
+		.actions-cell {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 6px;
+		}
+
+		/* Pagination */
+		.pagination-bar {
+			padding: 14px 20px;
+			border-top: 1px solid var(--border);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			flex-wrap: wrap;
+		}
+
+		.pagination-info {
+			font-size: 0.84rem;
+			color: var(--text-muted);
+		}
+
+		.pagination-btns {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.page-btn {
+			padding: 6px 11px;
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			background: #fff;
+			color: var(--text);
+			font-size: 0.82rem;
+			font-weight: 500;
+			cursor: pointer;
+		}
+
+		.page-btn:hover:not(:disabled) {
+			border-color: var(--primary);
+			color: var(--primary);
+		}
+
+		.page-btn.active {
+			background: var(--primary);
+			color: #fff;
+			border-color: var(--primary);
+		}
+
+		.page-btn:disabled {
+			opacity: 0.45;
+			cursor: not-allowed;
+		}
+
+		/* Banners */
+		.offline-banner {
+			background: #fef2f2;
+			border: 1px solid #fecaca;
+			color: #991b1b;
+			padding: 14px 20px;
+			border-radius: var(--radius);
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+			flex-wrap: wrap;
+		}
+
+		.offline-banner code {
+			background: rgba(0, 0, 0, 0.08);
+			padding: 2px 7px;
+			border-radius: 5px;
+			font-weight: 600;
+		}
+
+		.success-banner {
+			background: #ecfdf5;
+			border: 1px solid #6ee7b7;
+			color: #065f46;
+			padding: 13px 20px;
+			border-radius: var(--radius);
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			font-weight: 600;
+		}
+
+		/* Modal */
+		.modal-backdrop {
+			position: fixed;
+			inset: 0;
+			background: rgba(15, 23, 42, 0.55);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+			z-index: 500;
+		}
+
+		.modal {
+			background: var(--surface);
+			border-radius: 12px;
+			width: 100%;
+			max-width: 480px;
+			box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+			overflow: hidden;
+		}
+
+		.modal__header {
+			padding: 16px 22px;
+			border-bottom: 1px solid var(--border);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.modal__title {
+			font-size: 1.05rem;
+			font-weight: 700;
+		}
+
+		.modal__close {
+			border: 0;
+			background: transparent;
+			font-size: 1.5rem;
+			line-height: 1;
+			color: var(--text-muted);
+			cursor: pointer;
+		}
+
+		.modal__body {
+			padding: 20px 22px;
+		}
+
+		.modal__footer {
+			padding: 14px 22px;
+			border-top: 1px solid var(--border);
+			background: #f8fafc;
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 10px;
+		}
+
+		.form-group {
+			margin-bottom: 14px;
+		}
+
+		.form-label {
+			display: block;
+			font-weight: 600;
+			font-size: 0.85rem;
+			margin-bottom: 6px;
+		}
+
+		.form-hint {
+			font-size: 0.78rem;
+			color: var(--text-muted);
+			margin-top: 5px;
+		}
+
+		/* Toast */
+		.toast-container {
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			z-index: 1000;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.toast {
+			background: #1e293b;
+			color: #fff;
+			padding: 12px 18px;
+			border-radius: 10px;
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+			font-size: 0.88rem;
+			font-weight: 500;
+		}
+
+		.toast--success {
+			border-left: 4px solid #22c55e;
+		}
+
+		.toast--error {
+			border-left: 4px solid #ef4444;
+		}
+
+		@media (max-width: 960px) {
+			.sidebar {
+				width: 215px;
+			}
+			.main {
+				margin-left: 215px;
+			}
+		}
+
+		@media (max-width: 720px) {
+			body {
+				flex-direction: column;
+			}
+			.sidebar {
+				position: static;
+				width: 100%;
+				transform: none !important;
+			}
+			body.sidebar-collapsed .sidebar {
+				display: none;
+			}
+			.main {
+				margin-left: 0;
+			}
+			.content {
+				padding: 16px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<!-- Sidebar -->
+	<aside class="sidebar">
+		<div class="sidebar__brand">
+			<div class="sidebar__brand-text">
+				<a href="./" class="sidebar__logo">DuyKa's Blog</a>
+				<div class="sidebar__sub">Hệ Thống Quản Trị CMS</div>
+			</div>
+			<button type="button" class="sidebar__collapse-btn" onclick="window.duykaAdmin.toggleSidebar()" title="Thu gọn menu">«</button>
+		</div>
+
+		<nav class="sidebar__nav">
+			<button type="button" class="nav-btn active" data-tab="posts">
+				<span class="nav-btn__left">📝 Quản lý Bài viết</span>
+				<span class="nav-badge" id="nav-count-posts">0</span>
+			</button>
+			<a href="./editor.html" class="nav-btn">
+				<span class="nav-btn__left">➕ Viết bài mới</span>
+			</a>
+			<button type="button" class="nav-btn" data-tab="tags">
+				<span class="nav-btn__left">🏷️ Quản lý Thẻ (Tags)</span>
+				<span class="nav-badge" id="nav-count-tags">0</span>
+			</button>
+			<button type="button" class="nav-btn" data-tab="pages">
+				<span class="nav-btn__left">📄 Quản lý Trang tĩnh</span>
+				<span class="nav-badge" id="nav-count-pages">0</span>
+			</button>
+		</nav>
+
+		<div class="sidebar__footer">
+			<a href="/blog/" target="_blank" id="link-home-site" class="sidebar__link">🌐 Xem DuyKa's Blog ↗</a>
+		</div>
+	</aside>
+
+	<!-- Main Content -->
+	<div class="main">
+		<header class="topbar">
+			<div class="topbar__left">
+				<button type="button" class="sidebar-toggle-btn" id="btn-toggle-sidebar" onclick="window.duykaAdmin.toggleSidebar()" title="Ẩn / Hiện menu bên trái">☰</button>
+				<h1 class="topbar__title" id="topbar-title">Quản lý Bài viết</h1>
+			</div>
+			<div class="topbar__actions">
+				<div class="server-status" id="server-status">
+					<span class="status-dot"></span>
+					<span id="server-status-text">Đang kết nối API...</span>
+				</div>
+				<button type="button" class="btn btn--outline" id="btn-rebuild" title="Cập nhật Mục Lục và build lại Hugo">
+					🔄 Đồng bộ Mục lục &amp; Build
+				</button>
+				<a href="./editor.html" class="btn btn--primary" id="btn-primary-create">
+					+ Viết bài mới
+				</a>
+			</div>
+		</header>
+
+		<main class="content">
+			<!-- Offline Notice -->
+			<div class="offline-banner" id="offline-banner" hidden>
+				<div>
+					<strong>⚠️ Chưa kết nối được Admin API Server (cổng 1314).</strong>
+					Để quản lý nội dung trực tiếp trong mã nguồn Hugo, hãy chạy lệnh sau trong thư mục dự án:
+					<code>python3 admin_server.py</code>
+				</div>
+				<button type="button" class="btn btn--sm btn--outline" onclick="window.duykaAdmin.init()">Thử kết nối lại</button>
+			</div>
+
+			<!-- Success Banner -->
+			<div class="success-banner" id="sync-success-banner" hidden>
+				<span id="sync-success-text">✅ Đã đồng bộ Mục Lục và build lại Hugo thành công!</span>
+				<button type="button" class="btn btn--sm btn--outline" onclick="document.getElementById('sync-success-banner').hidden = true;">Đóng</button>
+			</div>
+
+			<!-- Quick Stats -->
+			<div class="stats-grid">
+				<div class="stat-card">
+					<div>
+						<div class="stat-card__label">Tổng số bài viết</div>
+						<div class="stat-card__value" id="stat-total-posts">0</div>
+					</div>
+					<div class="stat-card__icon">📝</div>
+				</div>
+				<div class="stat-card">
+					<div>
+						<div class="stat-card__label">Đã xuất bản</div>
+						<div class="stat-card__value" id="stat-pub-posts">0</div>
+					</div>
+					<div class="stat-card__icon">✅</div>
+				</div>
+				<div class="stat-card">
+					<div>
+						<div class="stat-card__label">Bản nháp</div>
+						<div class="stat-card__value" id="stat-draft-posts">0</div>
+					</div>
+					<div class="stat-card__icon">📋</div>
+				</div>
+				<div class="stat-card">
+					<div>
+						<div class="stat-card__label">Tổng số thẻ (Tags)</div>
+						<div class="stat-card__value" id="stat-total-tags">0</div>
+					</div>
+					<div class="stat-card__icon">🏷️</div>
+				</div>
+			</div>
+
+			<!-- TAB 1 & 3: POSTS / PAGES VIEW -->
+			<section id="view-posts" class="panel">
+				<div class="toolbar">
+					<div class="toolbar__filters">
+						<input type="search" id="post-search" class="input search-input" placeholder="Tìm theo tiêu đề, slug, thẻ tag hoặc nội dung...">
+						<select id="post-tag-filter" class="select">
+							<option value="">-- Tất cả thẻ (Tags) --</option>
+						</select>
+						<select id="post-status-filter" class="select">
+							<option value="">Tất cả trạng thái</option>
+							<option value="published">Đã xuất bản</option>
+							<option value="draft">Bản nháp</option>
+						</select>
+						<select id="post-sort" class="select">
+							<option value="date-desc">Mới nhất trước</option>
+							<option value="date-asc">Cũ nhất trước</option>
+							<option value="title-asc">Tên A → Z</option>
+							<option value="title-desc">Tên Z → A</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th style="width: 44%;">Tiêu đề &amp; Đường dẫn</th>
+								<th style="width: 24%;" id="th-col-tags">Thẻ (Tags)</th>
+								<th style="width: 11%;">Ngày đăng</th>
+								<th style="width: 9%;">Trạng thái</th>
+								<th style="width: 12%; text-align: right;">Thao tác</th>
+							</tr>
+						</thead>
+						<tbody id="posts-tbody">
+							<tr><td colspan="5" style="text-align:center; padding: 32px;">Đang tải dữ liệu...</td></tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="pagination-bar">
+					<div class="pagination-info" id="posts-page-info">Hiển thị 0 - 0</div>
+					<div class="pagination-btns" id="posts-page-btns"></div>
+				</div>
+			</section>
+
+			<!-- TAB 2: TAGS VIEW -->
+			<section id="view-tags" class="panel" hidden>
+				<div class="toolbar">
+					<div class="toolbar__filters">
+						<input type="search" id="tag-search" class="input search-input" placeholder="Tìm kiếm tên thẻ (tag)...">
+					</div>
+				</div>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th style="width: 34%;">Tên thẻ (Tag)</th>
+								<th style="width: 30%;">Slug / Đường dẫn URL</th>
+								<th style="width: 16%;">Số bài viết</th>
+								<th style="width: 20%; text-align: right;">Thao tác</th>
+							</tr>
+						</thead>
+						<tbody id="tags-tbody">
+							<tr><td colspan="4" style="text-align:center; padding: 32px;">Đang tải danh sách thẻ...</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<!-- MODAL: RENAME TAG -->
+	<div class="modal-backdrop" id="modal-tag" hidden>
+		<div class="modal">
+			<div class="modal__header">
+				<h2 class="modal__title">Đổi tên thẻ (Tag)</h2>
+				<button type="button" class="modal__close" onclick="window.duykaAdmin.closeTagModal()">&times;</button>
+			</div>
+			<div class="modal__body">
+				<form id="form-tag" onsubmit="return false;">
+					<input type="hidden" id="tag-old-name">
+					<div class="form-group">
+						<label class="form-label">Tên thẻ hiện tại</label>
+						<input type="text" id="tag-old-display" class="input w-full" disabled>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="tag-new-name">Tên thẻ mới *</label>
+						<input type="text" id="tag-new-name" class="input w-full" placeholder="Nhập tên thẻ mới..." required>
+						<div class="form-hint">Hệ thống sẽ tự động cập nhật tên thẻ mới cho tất cả các bài viết đang gắn thẻ này.</div>
+					</div>
+				</form>
+			</div>
+			<div class="modal__footer">
+				<button type="button" class="btn btn--outline" onclick="window.duykaAdmin.closeTagModal()">Hủy bỏ</button>
+				<button type="button" class="btn btn--primary" id="btn-save-tag" onclick="window.duykaAdmin.saveTagRename()">💾 Lưu thay đổi</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="toast-container" id="toast-container"></div>
+
+	<script>
+	window.duykaAdmin = (function () {
+		var isDirectApi = (window.location.port === "1314");
+		var API_BASE = isDirectApi ? "" : "http://localhost:1314";
+		var SITE_ORIGIN = isDirectApi ? "http://localhost:1313" : "";
+
+		var state = {
+			activeTab: "posts",
+			posts: [],
+			pages: [],
+			tags: [],
+			page: 1,
+			perPage: 20
+		};
+
+		function escapeHtml(s) {
+			return (s || "")
+				.toString()
+				.replace(/&/g, "&amp;")
+				.replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;")
+				.replace(/"/g, "&quot;");
+		}
+
+		function normalizeSearch(s) {
+			return (s || "")
+				.toString()
+				.toLowerCase()
+				.replace(/đ/g, "d")
+				.normalize("NFD")
+				.replace(/[\u0300-\u036f]/g, "");
+		}
+
+		function toast(msg, type) {
+			var box = document.getElementById("toast-container");
+			var el = document.createElement("div");
+			el.className = "toast toast--" + (type || "success");
+			el.textContent = msg;
+			box.appendChild(el);
+			setTimeout(function () { el.remove(); }, 3500);
+		}
+
+		async function apiFetch(path, options) {
+			var res = await fetch(API_BASE + path, Object.assign({
+				headers: { "Content-Type": "application/json" }
+			}, options || {}));
+			var data = await res.json();
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || "Lỗi kết nối máy chủ API");
+			}
+			return data;
+		}
+
+		function setServerStatus(online) {
+			var badge = document.getElementById("server-status");
+			var text = document.getElementById("server-status-text");
+			var banner = document.getElementById("offline-banner");
+			if (online) {
+				badge.classList.remove("offline");
+				text.textContent = "API sẵn sàng (:1314)";
+				banner.hidden = true;
+			} else {
+				badge.classList.add("offline");
+				text.textContent = "Mất kết nối API";
+				banner.hidden = false;
+			}
+		}
+
+		async function init() {
+			document.getElementById("link-home-site").href = SITE_ORIGIN + "/blog/";
+			var params = new URLSearchParams(window.location.search);
+			var tabParam = params.get("tab");
+			if (tabParam && ["posts", "tags", "pages"].indexOf(tabParam) !== -1) {
+				state.activeTab = tabParam;
+			}
+
+			try {
+				var statusRes = await apiFetch("/api/status");
+				setServerStatus(true);
+				updateStats(statusRes.stats);
+
+				var results = await Promise.all([
+					apiFetch("/api/posts?scope=posts"),
+					apiFetch("/api/posts?scope=pages"),
+					apiFetch("/api/tags")
+				]);
+				state.posts = results[0].items || [];
+				state.pages = results[1].items || [];
+				state.tags = results[2].items || [];
+
+				populateTagFilter();
+				switchTab(state.activeTab, false);
+			} catch (err) {
+				setServerStatus(false);
+				document.getElementById("posts-tbody").innerHTML =
+					'<tr><td colspan="5" style="text-align:center; padding:32px; color:#b91c1c;">Không thể kết nối Admin API Server. Hãy chạy <code>python3 admin_server.py</code>.</td></tr>';
+			}
+		}
+
+		function updateStats(stats) {
+			if (!stats) return;
+			document.getElementById("stat-total-posts").textContent = stats.totalPosts;
+			document.getElementById("stat-pub-posts").textContent = stats.publishedPosts;
+			document.getElementById("stat-draft-posts").textContent = stats.draftPosts;
+			document.getElementById("stat-total-tags").textContent = stats.totalTags;
+			document.getElementById("nav-count-posts").textContent = stats.totalPosts;
+			document.getElementById("nav-count-tags").textContent = stats.totalTags;
+			document.getElementById("nav-count-pages").textContent = stats.totalPages;
+		}
+
+		function populateTagFilter() {
+			var sel = document.getElementById("post-tag-filter");
+			var current = sel.value;
+			var html = '<option value="">-- Tất cả thẻ (Tags) --</option>';
+			state.tags.forEach(function (t) {
+				html += '<option value="' + escapeHtml(t.title) + '">' + escapeHtml(t.title) + ' (' + t.count + ')</option>';
+			});
+			sel.innerHTML = html;
+			sel.value = current;
+		}
+
+		function switchTab(tab, updateUrl) {
+			state.activeTab = tab;
+			state.page = 1;
+
+			document.querySelectorAll(".sidebar__nav .nav-btn[data-tab]").forEach(function (btn) {
+				btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+			});
+
+			var isPages = (tab === "pages");
+			var isTags = (tab === "tags");
+
+			document.getElementById("view-posts").hidden = isTags;
+			document.getElementById("view-tags").hidden = !isTags;
+
+			document.getElementById("post-tag-filter").hidden = isPages;
+			document.getElementById("th-col-tags").textContent = isPages ? "Layout / Thông tin" : "Thẻ (Tags)";
+
+			var titleMap = {
+				posts: "Quản lý Bài viết",
+				tags: "Quản lý Thẻ (Tags)",
+				pages: "Quản lý Trang tĩnh"
+			};
+			document.getElementById("topbar-title").textContent = titleMap[tab] || "Quản lý";
+
+			var createBtn = document.getElementById("btn-primary-create");
+			if (isPages) {
+				createBtn.textContent = "+ Thêm trang tĩnh";
+				createBtn.href = "./editor.html?scope=pages";
+			} else {
+				createBtn.textContent = "+ Viết bài mới";
+				createBtn.href = "./editor.html";
+			}
+
+			if (updateUrl !== false) {
+				var u = new URL(window.location.href);
+				u.searchParams.set("tab", tab);
+				window.history.replaceState({}, "", u.toString());
+			}
+
+			if (isTags) {
+				renderTagsTable();
+			} else {
+				renderPostsTable();
+			}
+		}
+
+		function getFilteredPosts() {
+			var isPages = (state.activeTab === "pages");
+			var source = isPages ? state.pages : state.posts;
+			var q = normalizeSearch(document.getElementById("post-search").value.trim());
+			var tagVal = isPages ? "" : document.getElementById("post-tag-filter").value;
+			var statusVal = document.getElementById("post-status-filter").value;
+			var sortVal = document.getElementById("post-sort").value;
+
+			var list = source.filter(function (item) {
+				if (q) {
+					var hay = normalizeSearch(
+						item.title + " " + item.slug + " " + item.filename + " " +
+						(item.tags || []).join(" ") + " " + (item.excerpt || "")
+					);
+					if (hay.indexOf(q) === -1) return false;
+				}
+				if (tagVal && (item.tags || []).indexOf(tagVal) === -1) return false;
+				if (statusVal === "published" && item.draft) return false;
+				if (statusVal === "draft" && !item.draft) return false;
+				return true;
+			});
+
+			list.sort(function (a, b) {
+				if (sortVal === "date-asc") return (a.isoDate || "").localeCompare(b.isoDate || "");
+				if (sortVal === "title-asc") return (a.title || "").localeCompare(b.title || "", "vi");
+				if (sortVal === "title-desc") return (b.title || "").localeCompare(a.title || "", "vi");
+				return (b.isoDate || "").localeCompare(a.isoDate || "") || (b.date || "").localeCompare(a.date || "");
+			});
+
+			return list;
+		}
+
+		function renderPostsTable() {
+			var isPages = (state.activeTab === "pages");
+			var filtered = getFilteredPosts();
+			var total = filtered.length;
+			var totalPages = Math.max(1, Math.ceil(total / state.perPage));
+			if (state.page > totalPages) state.page = totalPages;
+
+			var start = (state.page - 1) * state.perPage;
+			var slice = filtered.slice(start, start + state.perPage);
+			var tbody = document.getElementById("posts-tbody");
+
+			if (!slice.length) {
+				tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 36px; color: var(--text-muted);">Không tìm thấy kết quả phù hợp.</td></tr>';
+			} else {
+				var scope = isPages ? "pages" : "posts";
+				tbody.innerHTML = slice.map(function (item) {
+					var editHref = "./editor.html?scope=" + scope + "&file=" + encodeURIComponent(item.filename);
+					var liveHref = SITE_ORIGIN + item.url;
+
+					var col2Html = "";
+					if (isPages) {
+						col2Html = item.layout
+							? '<span class="tag-chip">layout: ' + escapeHtml(item.layout) + '</span>'
+							: '<span style="color:var(--text-muted); font-size:0.82rem;">Trang Markdown</span>';
+					} else {
+						var tagsArr = item.tags || [];
+						col2Html = tagsArr.length
+							? '<div class="tag-list">' + tagsArr.map(function (t) {
+								return '<span class="tag-chip" onclick="window.duykaAdmin.filterByTag(\'' + escapeHtml(t).replace(/'/g, "\\'") + '\')">' + escapeHtml(t) + '</span>';
+							}).join("") + '</div>'
+							: '<span style="color:var(--text-muted); font-size:0.8rem;">—</span>';
+					}
+
+					var statusBadge = item.draft
+						? '<span class="badge badge--draft">Bản nháp</span>'
+						: '<span class="badge badge--pub">Xuất bản</span>';
+
+					return '<tr>' +
+						'<td>' +
+							'<a class="item-title" href="' + editHref + '">' + escapeHtml(item.title) + '</a>' +
+							(item.excerpt ? '<div class="item-excerpt">' + escapeHtml(item.excerpt) + '</div>' : '') +
+							'<div class="item-sub">' +
+								'<span>' + escapeHtml(item.filename) + '</span>' +
+								'<a class="item-url" href="' + liveHref + '" target="_blank">' + escapeHtml(item.url) + ' ↗</a>' +
+							'</div>' +
+						'</td>' +
+						'<td>' + col2Html + '</td>' +
+						'<td>' + escapeHtml(item.displayDate || "—") + '</td>' +
+						'<td>' + statusBadge + '</td>' +
+						'<td>' +
+							'<div class="actions-cell">' +
+								'<a class="btn btn--sm btn--outline" href="' + editHref + '">✏️ Sửa</a>' +
+								'<button type="button" class="btn btn--sm btn--danger" onclick="window.duykaAdmin.deleteItem(\'' + escapeHtml(item.filename).replace(/'/g, "\\'") + '\', \'' + scope + '\')">🗑️</button>' +
+							'</div>' +
+						'</td>' +
+					'</tr>';
+				}).join("");
+			}
+
+			var from = total ? start + 1 : 0;
+			var to = Math.min(start + state.perPage, total);
+			document.getElementById("posts-page-info").textContent =
+				"Hiển thị " + from + " – " + to + " trong tổng số " + total + " mục";
+
+			renderPagination(totalPages);
+		}
+
+		function renderPagination(totalPages) {
+			var box = document.getElementById("posts-page-btns");
+			if (totalPages <= 1) {
+				box.innerHTML = "";
+				return;
+			}
+			var html = '<button class="page-btn" ' + (state.page <= 1 ? 'disabled' : '') + ' onclick="window.duykaAdmin.goPage(' + (state.page - 1) + ')">← Trước</button>';
+			for (var p = 1; p <= totalPages; p++) {
+				if (p === 1 || p === totalPages || Math.abs(p - state.page) <= 2) {
+					html += '<button class="page-btn ' + (p === state.page ? 'active' : '') + '" onclick="window.duykaAdmin.goPage(' + p + ')">' + p + '</button>';
+				} else if (Math.abs(p - state.page) === 3) {
+					html += '<span style="padding:0 4px; color:var(--text-muted);">…</span>';
+				}
+			}
+			html += '<button class="page-btn" ' + (state.page >= totalPages ? 'disabled' : '') + ' onclick="window.duykaAdmin.goPage(' + (state.page + 1) + ')">Sau →</button>';
+			box.innerHTML = html;
+		}
+
+		function goPage(p) {
+			state.page = p;
+			renderPostsTable();
+		}
+
+		function filterByTag(tagTitle) {
+			document.getElementById("post-tag-filter").value = tagTitle;
+			switchTab("posts");
+		}
+
+		function renderTagsTable() {
+			var q = normalizeSearch(document.getElementById("tag-search").value.trim());
+			var list = state.tags.filter(function (t) {
+				if (!q) return true;
+				return normalizeSearch(t.title + " " + t.slug).indexOf(q) !== -1;
+			});
+
+			var tbody = document.getElementById("tags-tbody");
+			if (!list.length) {
+				tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 36px; color: var(--text-muted);">Không tìm thấy thẻ nào.</td></tr>';
+				return;
+			}
+
+			tbody.innerHTML = list.map(function (t) {
+				var safeTitle = escapeHtml(t.title).replace(/'/g, "\\'");
+				return '<tr>' +
+					'<td><a href="javascript:void(0)" class="item-title" onclick="window.duykaAdmin.filterByTag(\'' + safeTitle + '\')">🏷️ ' + escapeHtml(t.title) + '</a></td>' +
+					'<td><a class="item-url" href="' + SITE_ORIGIN + escapeHtml(t.url) + '" target="_blank">' + escapeHtml(t.url) + ' ↗</a></td>' +
+					'<td><strong>' + t.count + '</strong> bài viết</td>' +
+					'<td>' +
+						'<div class="actions-cell">' +
+							'<button type="button" class="btn btn--sm btn--outline" onclick="window.duykaAdmin.openTagModal(\'' + safeTitle + '\')">✏️ Đổi tên</button>' +
+							'<button type="button" class="btn btn--sm btn--danger" onclick="window.duykaAdmin.deleteTag(\'' + safeTitle + '\')">🗑️ Xóa</button>' +
+						'</div>' +
+					'</td>' +
+				'</tr>';
+			}).join("");
+		}
+
+		async function deleteItem(filename, scope) {
+			if (!confirm("Bạn có chắc muốn xóa '" + filename + "' không? Hành động này không thể hoàn tác.")) return;
+			try {
+				var res = await apiFetch("/api/posts/" + encodeURIComponent(filename) + "?scope=" + scope, {
+					method: "DELETE"
+				});
+				toast(res.message || "Đã xóa thành công!");
+				await init();
+			} catch (err) {
+				toast(err.message, "error");
+			}
+		}
+
+		function openTagModal(oldTag) {
+			document.getElementById("tag-old-name").value = oldTag;
+			document.getElementById("tag-old-display").value = oldTag;
+			document.getElementById("tag-new-name").value = oldTag;
+			document.getElementById("modal-tag").hidden = false;
+			setTimeout(function () { document.getElementById("tag-new-name").focus(); }, 50);
+		}
+
+		function closeTagModal() {
+			document.getElementById("modal-tag").hidden = true;
+		}
+
+		async function saveTagRename() {
+			var oldTag = document.getElementById("tag-old-name").value;
+			var newTag = document.getElementById("tag-new-name").value.trim();
+			if (!newTag) {
+				toast("Tên thẻ mới không được để trống.", "error");
+				return;
+			}
+			if (newTag === oldTag) {
+				closeTagModal();
+				return;
+			}
+			try {
+				var res = await apiFetch("/api/tags/" + encodeURIComponent(oldTag), {
+					method: "PUT",
+					body: JSON.stringify({ newTitle: newTag })
+				});
+				closeTagModal();
+				toast(res.message || "Đã đổi tên thẻ!");
+				await init();
+			} catch (err) {
+				toast(err.message, "error");
+			}
+		}
+
+		async function deleteTag(tagName) {
+			if (!confirm("Xóa thẻ '" + tagName + "' khỏi tất cả các bài viết đang sử dụng?")) return;
+			try {
+				var res = await apiFetch("/api/tags/" + encodeURIComponent(tagName), {
+					method: "DELETE"
+				});
+				toast(res.message || "Đã xóa thẻ!");
+				await init();
+			} catch (err) {
+				toast(err.message, "error");
+			}
+		}
+
+		async function rebuildSite() {
+			var btn = document.getElementById("btn-rebuild");
+			btn.disabled = true;
+			btn.textContent = "⏳ Đang đồng bộ...";
+			try {
+				var res = await apiFetch("/api/rebuild", { method: "POST" });
+				document.getElementById("sync-success-text").textContent = "✅ " + res.message;
+				document.getElementById("sync-success-banner").hidden = false;
+				toast("Đồng bộ & build thành công!");
+				await init();
+			} catch (err) {
+				toast(err.message, "error");
+			} finally {
+				btn.disabled = false;
+				btn.textContent = "🔄 Đồng bộ Mục lục & Build";
+			}
+		}
+
+		function toggleSidebar() {
+			var collapsed = document.body.classList.toggle("sidebar-collapsed");
+			try { localStorage.setItem("duyka_admin_sidebar_collapsed", collapsed ? "1" : "0"); } catch (e) {}
+		}
+
+		function applySavedSidebarState() {
+			try {
+				if (localStorage.getItem("duyka_admin_sidebar_collapsed") === "1") {
+					document.body.classList.add("sidebar-collapsed");
+				}
+			} catch (e) {}
+		}
+
+		// Event bindings
+		document.querySelectorAll(".sidebar__nav .nav-btn[data-tab]").forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				switchTab(btn.getAttribute("data-tab"));
+			});
+		});
+
+		["post-search", "post-tag-filter", "post-status-filter", "post-sort"].forEach(function (id) {
+			var el = document.getElementById(id);
+			el.addEventListener(id === "post-search" ? "input" : "change", function () {
+				state.page = 1;
+				renderPostsTable();
+			});
+		});
+
+		document.getElementById("tag-search").addEventListener("input", renderTagsTable);
+		document.getElementById("btn-rebuild").addEventListener("click", rebuildSite);
+
+		applySavedSidebarState();
+		document.addEventListener("DOMContentLoaded", init);
+
+		return {
+			init: init,
+			toggleSidebar: toggleSidebar,
+			goPage: goPage,
+			filterByTag: filterByTag,
+			deleteItem: deleteItem,
+			openTagModal: openTagModal,
+			closeTagModal: closeTagModal,
+			saveTagRename: saveTagRename,
+			deleteTag: deleteTag
+		};
+	})();
+	</script>
+</body>
+</html>
